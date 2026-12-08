@@ -10,13 +10,14 @@ name: Renovate
         options: [info, debug]
         default: info
 
-# The workflow's own token is enough: huks runs no CI that Renovate's pull
-# requests would need to trigger.
+# The workflow's own token is enough. Its pull requests start no workflow, so
+# the last step dispatches the hooks on each Renovate branch.
 permissions:
   contents: write
   pull-requests: write
   issues: write
   statuses: write
+  actions: write
 
 concurrency:
   group: renovate
@@ -39,3 +40,10 @@ jobs:
           RENOVATE_ONBOARDING: "false"
           RENOVATE_REQUIRE_CONFIG: required
           LOG_LEVEL: ${{ inputs.log-level || 'info' }}
+
+      - name: Check Renovate branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/branches" --paginate --jq '.[].name | select(startswith("renovate/"))' |
+            xargs -I {} gh workflow run hooks.yml --repo "$GITHUB_REPOSITORY" --ref {}

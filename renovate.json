@@ -15,9 +15,18 @@
     {
       "description": "Versions annotated with a renovate comment",
       "customType": "regex",
-      "managerFilePatterns": ["/^action\\.yml$/"],
-      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s+default: \"(?<currentValue>[^\"]+)\""],
+      "managerFilePatterns": ["/^action\\.yml$/", "/^\\.github/workflows/[^/]+\\.yml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s+[\\w-]+: \"(?<currentValue>[^\"]+)\""
+      ],
       "extractVersionTemplate": "^v?(?<version>.+)$"
+    },
+    {
+      "description": "huks's own hooks, from its last release",
+      "customType": "regex",
+      "managerFilePatterns": ["/^prek\\.toml$/"],
+      "matchStrings": ["repo = \"https://github\\.com/(?<depName>[^\"]+)\"\\nrev = \"(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "github-tags"
     }
   ]
 }

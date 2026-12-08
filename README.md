@@ -1,6 +1,6 @@
 # huks
 
-Git hooks for [prek](https://prek.j178.dev) and [pre-commit](https://pre-commit.com).
+Git hooks for [prek](https://prek.j178.dev).
 
 ## Usage
 
@@ -10,7 +10,7 @@ default_install_hook_types = ["pre-commit", "pre-push"]
 
 [[repos]]
 repo = "https://github.com/s11d-hq/huks"
-rev = "v1.0.0"
+rev = "v1.7.0"
 hooks = [{ id = "ensure-rebased" }]
 ```
 
@@ -48,7 +48,7 @@ Pre-push. Finds the pull request open for the branch and prefixes its title with
 hooks = [{ id = "pr-emoji", args = ["--types=feat:🎁,fix:🐛,deps:📦"] }]
 ```
 
-In a GitHub Actions `pull_request` job, pass the event's `PR_NUMBER` and `PR_TITLE` in the environment and run it with `prek run --stage pre-push pr-emoji`: it reads the pull request from there instead of `gh pr view`.
+In a GitHub Actions `pull_request` job, it reads the pull request from the environment instead of `gh pr view` (see [In CI](#in-ci)). A branch outside `--types` fails it, Renovate's `renovate/` ones included: give Renovate a `branchPrefix` such as `deps/`.
 
 ### `rumdl`
 
@@ -76,15 +76,40 @@ A commit made with `--no-verify`, or from a machine without the hooks installed,
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: s11d-hq/huks@v1.6.0
+- uses: s11d-hq/huks@v1.7.0
   with:
     hooks: rumdl tombi-format shellcheck shfmt yamllint
 ```
 
-The action installs prek, which fetches each hook's tools as it does locally, and caches them between runs. Leave `hooks` empty to run every pre-commit hook, provided they all run on a bare runner: a `system` hook needs its tool installed first. prek stays on the `PATH` for the steps that follow.
+`stage` runs another stage, such as the pull request title check, which needs the event in the environment and the right to edit the title:
+
+```yaml
+permissions:
+  pull-requests: write
+steps:
+  - uses: s11d-hq/huks@v1.7.0
+    if: github.event_name == 'pull_request'
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
+    with:
+      stage: pre-push
+      hooks: pr-emoji
+```
+
+The action installs prek, which fetches each hook's tools as it does locally, and caches them between runs. Leave `hooks` empty to run every hook of the stage, provided they all run on a bare runner: a `system` hook needs its tool installed first. prek stays on the `PATH` for the steps that follow.
 
 ## Versions
 
 A repository that uses these hooks installs none of their tools. prek fetches rumdl, tombi, ShellCheck and shfmt through [mise](https://mise.jdx.dev), downloading mise itself when the machine lacks it, and installs yamllint from `pyproject.toml` into a virtualenv of its own.
 
 The versions are pinned here, in `.pre-commit-hooks.yaml` and `pyproject.toml`, and win over any the repository pins for the same tool. Renovate keeps them current, along with the prek version the action installs.
+
+## Development
+
+huks runs its own hooks from its last release (`prek.toml`). CI checks the working tree's manifest on huks itself with `prek try-repo .`, which also runs a change to a hook before it is committed:
+
+```sh
+prek try-repo . rumdl tombi-format shellcheck shfmt yamllint --all-files
+```

@@ -1,0 +1,25 @@
+name: Hooks
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  # Renovate's pull requests come from the workflow token, which starts no
+  # workflow: its run dispatches this one on each of its branches instead.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2  # v3.1.2
+        with:
+          install-only: true
+          # renovate: datasource=github-releases depName=j178/prek
+          prek-version: "0.6.0"
+      # The working tree's manifest, so a change to a hook runs on huks itself.
+      - run: prek try-repo . rumdl tombi-format shellcheck shfmt yamllint --all-files --show-diff-on-failure

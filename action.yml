@@ -2,9 +2,13 @@ name: huks
 description: Runs a repository's prek hooks on every file, so a commit that skipped them locally still fails CI
 inputs:
   hooks:
-    description: Hook ids to run, space-separated; every pre-commit hook when empty
+    description: Hook ids to run, space-separated; every hook of the stage when empty
     required: false
     default: ""
+  stage:
+    description: Hook stage to run, such as pre-push
+    required: false
+    default: pre-commit
   prek-version:
     description: prek version
     required: false
@@ -18,4 +22,4 @@ runs:
     - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2  # v3.1.2
       with:
         prek-version: ${{ inputs.prek-version }}
-        extra-args: --all-files ${{ inputs.hooks }}
+        extra-args: --all-files --stage ${{ inputs.stage }} ${{ inputs.hooks }}

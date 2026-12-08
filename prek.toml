@@ -1,0 +1,15 @@
+# huks's own hooks, from its last release: a change to a hook is checked by CI,
+# which runs the working tree's manifest through `prek try-repo .`.
+default_install_hook_types = ["pre-commit", "pre-push"]
+
+[[repos]]
+repo = "https://github.com/s11d-hq/huks"
+rev = "v1.6.0"
+hooks = [
+  { id = "rumdl" },
+  { id = "tombi-format" },
+  { id = "shellcheck" },
+  { id = "shfmt" },
+  { id = "yamllint" },
+  { id = "ensure-rebased" },
+]
