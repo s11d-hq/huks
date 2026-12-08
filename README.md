@@ -58,6 +58,14 @@ Pre-commit, on Markdown. Runs [rumdl](https://github.com/rvben/rumdl) `check --f
 
 Pre-commit, on TOML. Formats with [tombi](https://tombi-toml.github.io/tombi/), configured by the repository's `tombi.toml`.
 
+### `shellcheck`
+
+Pre-commit, on shell scripts, found by extension or shebang. Runs [ShellCheck](https://www.shellcheck.net); rules come from the repository's `.shellcheckrc`, and `args` adds flags such as `--severity=style`.
+
+### `shfmt`
+
+Pre-commit, on shell scripts. Formats with [shfmt](https://github.com/mvdan/sh) `--write`, styled by the repository's `.editorconfig`. Add `stage_fixed = true` to commit the formatting along.
+
 ### `yamllint`
 
 Pre-commit, on YAML. Runs [yamllint](https://yamllint.readthedocs.io) with `--strict`, so a warning fails too. yamllint finds `.yamllint.yaml` at the root by itself; point elsewhere with `args = ["--config-file=.config/yamllint.yaml"]`.
@@ -72,9 +80,9 @@ name: Hooks
 "on": pull_request
 jobs:
   hooks:
-    uses: s11d-hq/huks/.github/workflows/hooks.yml@v1.4.0
+    uses: s11d-hq/huks/.github/workflows/hooks.yml@v1.5.0
     with:
-      hooks: rumdl tombi-format yamllint
+      hooks: rumdl tombi-format shellcheck shfmt yamllint
       prek-version: 0.6.0
 ```
 
@@ -82,4 +90,6 @@ Leave `hooks` empty to run every pre-commit hook, provided they all run on a bar
 
 ## Versions
 
-prek installs rumdl, tombi and yamllint from `pyproject.toml` into the hooks' own environment, so a repository that uses these hooks needs no install of its own. Renovate keeps those pins current.
+A repository that uses these hooks installs none of their tools. prek fetches rumdl, tombi, ShellCheck and shfmt through [mise](https://mise.jdx.dev), downloading mise itself when the machine lacks it, and installs yamllint from `pyproject.toml` into a virtualenv of its own.
+
+The versions are pinned here, in `.pre-commit-hooks.yaml` and `pyproject.toml`, and win over any the repository pins for the same tool. Renovate keeps them current.

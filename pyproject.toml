@@ -1,10 +1,10 @@
 # prek installs this package into the environment of every `language: python`
-# hook, so the tools below reach consumers without any setup on their side.
+# hook, so the tool below reaches consumers without any setup on their side.
 [project]
 name = "huks"
 version = "0"
 requires-python = ">=3.10"
-dependencies = ["rumdl==0.3.10", "tombi==1.11.4", "yamllint==1.38.0"]
+dependencies = ["yamllint==1.38.0"]
 
 [build-system]
 requires = ["hatchling"]

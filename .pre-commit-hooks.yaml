@@ -26,15 +26,31 @@
   name: rumdl
   description: Fixes Markdown where it can, fails on what remains; rules come from the repository's rumdl config
   entry: rumdl check --fix
-  language: python
+  language: mise
+  additional_dependencies: ["aqua:rvben/rumdl@0.3.11"]
   types: [markdown]
   require_serial: true
 - id: tombi-format
   name: tombi format
   description: Formats TOML
   entry: tombi format
-  language: python
+  language: mise
+  additional_dependencies: ["aqua:tombi-toml/tombi@1.11.4"]
   types: [toml]
+- id: shellcheck
+  name: ShellCheck
+  description: Lints shell scripts, extensionless ones included; rules come from the repository's .shellcheckrc
+  entry: shellcheck
+  language: mise
+  additional_dependencies: ["aqua:koalaman/shellcheck@0.12.0"]
+  types: [shell]
+- id: shfmt
+  name: shfmt
+  description: Formats shell scripts, extensionless ones included; style comes from the repository's .editorconfig
+  entry: shfmt --write
+  language: mise
+  additional_dependencies: ["aqua:mvdan/sh@3.15.0"]
+  types: [shell]
 - id: yamllint
   name: yamllint
   description: Lints YAML, warnings included; rules come from the repository's yamllint config
