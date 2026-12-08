@@ -58,6 +58,28 @@ Pre-commit, on Markdown. Runs [rumdl](https://github.com/rvben/rumdl) `check --f
 
 Pre-commit, on TOML. Formats with [tombi](https://tombi-toml.github.io/tombi/), configured by the repository's `tombi.toml`.
 
+### `yamllint`
+
+Pre-commit, on YAML. Runs [yamllint](https://yamllint.readthedocs.io) with `--strict`, so a warning fails too. yamllint finds `.yamllint.yaml` at the root by itself; point elsewhere with `args = ["--config-file=.config/yamllint.yaml"]`.
+
+## In CI
+
+A commit made with `--no-verify`, or from a machine without the hooks installed, still has to pass them. The reusable `hooks` workflow runs them on every file of the pull request:
+
+```yaml
+# .github/workflows/hooks.yml
+name: Hooks
+"on": pull_request
+jobs:
+  hooks:
+    uses: s11d-hq/huks/.github/workflows/hooks.yml@v1.4.0
+    with:
+      hooks: rumdl tombi-format yamllint
+      prek-version: 0.6.0
+```
+
+Leave `hooks` empty to run every pre-commit hook, provided they all run on a bare runner: a `system` hook needs its tool installed first.
+
 ## Versions
 
-prek installs rumdl and tombi from `pyproject.toml` into the hooks' own environment, so a repository that uses these hooks needs no install of its own. Renovate keeps those pins current.
+prek installs rumdl, tombi and yamllint from `pyproject.toml` into the hooks' own environment, so a repository that uses these hooks needs no install of its own. Renovate keeps those pins current.

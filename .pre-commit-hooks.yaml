@@ -35,3 +35,9 @@
   entry: tombi format
   language: python
   types: [toml]
+- id: yamllint
+  name: yamllint
+  description: Lints YAML, warnings included; rules come from the repository's yamllint config
+  entry: yamllint --strict
+  language: python
+  types: [yaml]

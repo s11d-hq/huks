@@ -4,7 +4,7 @@
 name = "huks"
 version = "0"
 requires-python = ">=3.10"
-dependencies = ["rumdl==0.3.10", "tombi==1.11.4"]
+dependencies = ["rumdl==0.3.10", "tombi==1.11.4", "yamllint==1.38.0"]
 
 [build-system]
 requires = ["hatchling"]
