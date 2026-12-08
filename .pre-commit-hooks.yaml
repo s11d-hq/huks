@@ -6,3 +6,19 @@
   always_run: true
   pass_filenames: false
   stages: [pre-push]
+- id: branch-convention
+  name: Branch follows <type>/<kebab-case>
+  description: Refuses a commit on a branch whose name does not read <type>/<description-in-kebab-case>
+  entry: hooks/branch-convention.sh
+  language: script
+  always_run: true
+  pass_filenames: false
+  stages: [pre-commit]
+- id: pr-emoji
+  name: PR title carries the branch type's emoji
+  description: Prefixes the open pull request's title with the emoji of its branch type
+  entry: hooks/pr-emoji.sh
+  language: script
+  always_run: true
+  pass_filenames: false
+  stages: [pre-push]
