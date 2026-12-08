@@ -22,3 +22,16 @@
   always_run: true
   pass_filenames: false
   stages: [pre-push]
+- id: rumdl
+  name: rumdl
+  description: Fixes Markdown where it can, fails on what remains; rules come from the repository's rumdl config
+  entry: rumdl check --fix
+  language: python
+  types: [markdown]
+  require_serial: true
+- id: tombi-format
+  name: tombi format
+  description: Formats TOML
+  entry: tombi format
+  language: python
+  types: [toml]

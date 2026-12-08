@@ -49,3 +49,15 @@ hooks = [{ id = "pr-emoji", args = ["--types=feat:🎁,fix:🐛,deps:📦"] }]
 ```
 
 In a GitHub Actions `pull_request` job, pass the event's `PR_NUMBER` and `PR_TITLE` in the environment and run it with `prek run --stage pre-push pr-emoji`: it reads the pull request from there instead of `gh pr view`.
+
+### `rumdl`
+
+Pre-commit, on Markdown. Runs [rumdl](https://github.com/rvben/rumdl) `check --fix`: fixes what it can, fails on what remains. Rules come from the repository's own rumdl config (`.rumdl.toml` or `[tool.rumdl]`). Add `stage_fixed = true` to commit the fixes along.
+
+### `tombi-format`
+
+Pre-commit, on TOML. Formats with [tombi](https://tombi-toml.github.io/tombi/), configured by the repository's `tombi.toml`.
+
+## Versions
+
+prek installs rumdl and tombi from `pyproject.toml` into the hooks' own environment, so a repository that uses these hooks needs no install of its own. Renovate keeps those pins current.
