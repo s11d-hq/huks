@@ -1,0 +1,8 @@
+- id: ensure-rebased
+  name: Ensure rebased on the base branch
+  description: What leaves the machine sits on top of the latest origin/<base branch>
+  entry: hooks/ensure-rebased.sh
+  language: script
+  always_run: true
+  pass_filenames: false
+  stages: [pre-push]
