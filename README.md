@@ -40,12 +40,12 @@ hooks = [{ id = "branch-convention", args = ["--types=feat,fix,chore,docs"] }]
 
 ### `pr-emoji`
 
-Pre-push. Finds the pull request open for the branch and prefixes its title with the emoji of the branch type, so `feat/billing` titled `billing: invoice PDF` becomes `🎁 billing: invoice PDF`. A title that repeats the type (`feat: …`, `fix(api): …`) is refused, the branch already says it. Without a pull request, or without the `gh` CLI signed in, it does nothing.
+Pre-push. Finds the pull request open for the branch and prefixes its title with the emoji of the branch type, so `feat/billing` titled `billing: invoice PDF` becomes `🎁 billing: invoice PDF`. A title in Conventional Commits form (`fix(api): …`, `feat!: …`) is refused, the branch already says the type; a bare `deps: …` reads as a scope and stays. Without a pull request, or without the `gh` CLI signed in, it does nothing.
 
-`--types` maps each branch type to its emoji. `--scopes` lists the types that also serve as a scope, so `deps: bump python` stays a valid title on a `deps/` branch:
+`--types` maps each branch type to its emoji:
 
 ```toml
-hooks = [{ id = "pr-emoji", args = ["--types=feat:🎁,fix:🐛,deps:📦", "--scopes=deps"] }]
+hooks = [{ id = "pr-emoji", args = ["--types=feat:🎁,fix:🐛,deps:📦"] }]
 ```
 
 In a GitHub Actions `pull_request` job, pass the event's `PR_NUMBER` and `PR_TITLE` in the environment and run it with `prek run --stage pre-push pr-emoji`: it reads the pull request from there instead of `gh pr view`.

@@ -2,11 +2,9 @@
 set -euo pipefail
 
 types=""
-scopes=""
 for arg in "$@"; do
 	case $arg in
 	--types=*) types=${arg#--types=} ;;
-	--scopes=*) scopes=${arg#--scopes=} ;;
 	*)
 		echo "Unknown argument: $arg" >&2
 		exit 2
@@ -49,16 +47,14 @@ fi
 
 rest=$(printf '%s' "$title" | sed 's/^[^[:alnum:]]*//')
 
-# A type listed in --scopes also names a scope, so `deps: bump x` stays a valid title.
+# A bare `deps: bump x` reads as a scope; only the Conventional Commits forms name the type.
 alternation=$(
 	IFS='|'
 	echo "${names[*]}"
 )
-if [[ $rest =~ ^($alternation)(\([^\)]*\))?!?: ]]; then
-	if [[ -n ${BASH_REMATCH[2]} || ,$scopes, != *,${BASH_REMATCH[1]},* ]]; then
-		echo "ERROR: the title repeats the type: write '<emoji> <scope>: <subject>', the branch already says '$kind'"
-		exit 1
-	fi
+if [[ $rest =~ ^($alternation)(\([^\)]*\)!?|!): ]]; then
+	echo "ERROR: the title repeats the type: write '<emoji> <scope>: <subject>', the branch already says '$kind'"
+	exit 1
 fi
 
 if [[ $title != "$emoji $rest" ]]; then
