@@ -1,8 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "minimumReleaseAge": "3 days",
-  "enabledManagers": ["pep621", "custom.regex"],
+  "enabledManagers": ["pep621", "github-actions", "custom.regex"],
   "customManagers": [
     {
       "description": "Tools the mise hooks install, as aqua:<owner>/<repo>@<version>",
@@ -10,6 +10,13 @@
       "managerFilePatterns": ["/^\\.pre-commit-hooks\\.yaml$/"],
       "matchStrings": ["\"aqua:(?<depName>[^@\"]+)@(?<currentValue>[^\"]+)\""],
       "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    },
+    {
+      "description": "Versions annotated with a renovate comment",
+      "customType": "regex",
+      "managerFilePatterns": ["/^action\\.yml$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s+default: \"(?<currentValue>[^\"]+)\""],
       "extractVersionTemplate": "^v?(?<version>.+)$"
     }
   ]

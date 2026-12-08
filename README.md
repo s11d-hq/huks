@@ -72,24 +72,19 @@ Pre-commit, on YAML. Runs [yamllint](https://yamllint.readthedocs.io) with `--st
 
 ## In CI
 
-A commit made with `--no-verify`, or from a machine without the hooks installed, still has to pass them. The reusable `hooks` workflow runs them on every file of the pull request:
+A commit made with `--no-verify`, or from a machine without the hooks installed, still has to pass them. The huks action runs them on every file, from a step of any job that checked the repository out:
 
 ```yaml
-# .github/workflows/hooks.yml
-name: Hooks
-"on": pull_request
-jobs:
-  hooks:
-    uses: s11d-hq/huks/.github/workflows/hooks.yml@v1.5.0
-    with:
-      hooks: rumdl tombi-format shellcheck shfmt yamllint
-      prek-version: 0.6.0
+- uses: actions/checkout@v7
+- uses: s11d-hq/huks@v1.6.0
+  with:
+    hooks: rumdl tombi-format shellcheck shfmt yamllint
 ```
 
-Leave `hooks` empty to run every pre-commit hook, provided they all run on a bare runner: a `system` hook needs its tool installed first.
+The action installs prek, which fetches each hook's tools as it does locally, and caches them between runs. Leave `hooks` empty to run every pre-commit hook, provided they all run on a bare runner: a `system` hook needs its tool installed first. prek stays on the `PATH` for the steps that follow.
 
 ## Versions
 
 A repository that uses these hooks installs none of their tools. prek fetches rumdl, tombi, ShellCheck and shfmt through [mise](https://mise.jdx.dev), downloading mise itself when the machine lacks it, and installs yamllint from `pyproject.toml` into a virtualenv of its own.
 
-The versions are pinned here, in `.pre-commit-hooks.yaml` and `pyproject.toml`, and win over any the repository pins for the same tool. Renovate keeps them current.
+The versions are pinned here, in `.pre-commit-hooks.yaml` and `pyproject.toml`, and win over any the repository pins for the same tool. Renovate keeps them current, along with the prek version the action installs.
