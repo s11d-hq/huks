@@ -4,6 +4,11 @@ name: Renovate
   schedule:
     - cron: "23 1 * * 1"
   workflow_dispatch:
+    inputs:
+      log-level:
+        type: choice
+        options: [info, debug]
+        default: info
 
 # The workflow's own token is enough: huks runs no CI that Renovate's pull
 # requests would need to trigger.
@@ -32,3 +37,4 @@ jobs:
           RENOVATE_REPOSITORIES: ${{ github.repository }}
           RENOVATE_ONBOARDING: "false"
           RENOVATE_REQUIRE_CONFIG: required
+          LOG_LEVEL: ${{ inputs.log-level || 'info' }}
