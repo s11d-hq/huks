@@ -1,5 +1,5 @@
 name: huks
-description: Runs a repository's prek hooks on every file, so a commit that skipped them locally still fails CI
+description: Runs a repository's prek hooks on what a pull request or push changes, so skipped hooks still fail CI
 inputs:
   hooks:
     description: Hook ids to run, space-separated; every hook of the stage when empty
@@ -17,9 +17,29 @@ inputs:
 runs:
   using: composite
   steps:
-    # prek fetches each hook's tools (mise included) into its home, which the
-    # action caches under a key drawn from the repository's hook config.
+    # A pull request's merge commit has the base branch as first parent, so HEAD^1 to HEAD is
+    # what it changes; a push is checked on its last commit. A hook config change can touch
+    # every file, and any other event sweeps the whole repository.
+    - name: Select files
+      id: files
+      shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+      run: |
+        scope=--all-files
+        if [[ "$EVENT" == pull_request* || "$EVENT" == push ]]; then
+          git rev-parse --quiet --verify HEAD^1 > /dev/null ||
+            git fetch --quiet --no-tags --depth=2 origin "$GITHUB_SHA"
+          if git rev-parse --quiet --verify HEAD^1 > /dev/null &&
+            git diff --quiet HEAD^1 HEAD -- prek.toml .pre-commit-config.yaml .pre-commit-config.yml; then
+            scope="--from-ref HEAD^1 --to-ref HEAD"
+          fi
+        fi
+        echo "scope=$scope" >> "$GITHUB_OUTPUT"
+
+    # prek fetches each hook's tools into its home, which the action caches under a key drawn
+    # from the repository's hook config: on a hit, the hooks run their binaries straight away.
     - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2  # v3.1.2
       with:
         prek-version: ${{ inputs.prek-version }}
-        extra-args: --all-files --stage ${{ inputs.stage }} ${{ inputs.hooks }}
+        extra-args: ${{ steps.files.outputs.scope }} --stage ${{ inputs.stage }} ${{ inputs.hooks }}

@@ -10,7 +10,7 @@ default_install_hook_types = ["pre-commit", "pre-push"]
 
 [[repos]]
 repo = "https://github.com/s11d-hq/huks"
-rev = "v1.9.0"
+rev = "v1.10.0"
 hooks = [{ id = "ensure-rebased", args = ["--branch=main"] }]
 ```
 
@@ -58,11 +58,11 @@ Pre-commit, on YAML. Runs [yamllint](https://yamllint.readthedocs.io) with `--st
 
 ## In CI
 
-A commit made with `--no-verify`, or from a machine without the hooks installed, still has to pass them. The huks action runs them on every file, from a step of any job that checked the repository out:
+A commit made with `--no-verify`, or from a machine without the hooks installed, still has to pass them. The huks action runs them from a step of any job that checked the repository out. On a pull request it checks the files the pull request changes, on a push those of the last commit, and every file on any other event or when the hook config changes. A hook with no changed file to check is skipped, so the step needs no path filter in front of it:
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: s11d-hq/huks@v1.9.0
+- uses: s11d-hq/huks@v1.10.0
   with:
     hooks: rumdl tombi-format shellint yamllint
 ```
@@ -73,7 +73,7 @@ A commit made with `--no-verify`, or from a machine without the hooks installed,
 permissions:
   pull-requests: write
 steps:
-  - uses: s11d-hq/huks@v1.9.0
+  - uses: s11d-hq/huks@v1.10.0
     if: github.event_name == 'pull_request'
     env:
       GH_TOKEN: ${{ github.token }}
@@ -84,7 +84,7 @@ steps:
       hooks: branch-convention
 ```
 
-The action installs prek, which fetches each hook's tools as it does locally, and caches them between runs. Leave `hooks` empty to run every hook of the stage, provided they all run on a bare runner: a `system` hook needs its tool installed first. prek stays on the `PATH` for the steps that follow.
+The action installs prek, which fetches each hook's tools as it does locally, and caches them between runs. On a cache hit, the hooks run their binaries directly, without downloading anything. Leave `hooks` empty to run every hook of the stage, provided they all run on a bare runner: a `system` hook needs its tool installed first. prek stays on the `PATH` for the steps that follow.
 
 ## Versions
 
