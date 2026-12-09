@@ -37,13 +37,10 @@
   language: mise
   additional_dependencies: ["aqua:tombi-toml/tombi@1.11.4"]
   types: [toml]
-- id: shell
-  name: Shell
-  description: Formats shell scripts with shfmt, then lints them with ShellCheck; extensionless ones included
-  # Flags ahead of the file names go to ShellCheck; shfmt takes its style from .editorconfig.
-  entry: >-
-    bash -c 'f=(); while [[ $1 == -* ]]; do f+=("$1"); shift; done;
-    shfmt --write "$@" && shellcheck ${f[@]+"${f[@]}"} "$@"' shell
+- id: shellint
+  name: shellint
+  description: Formats shell scripts with shfmt, then lints them with ShellCheck down to style findings
+  entry: bash -c 'shfmt --write "$@" && shellcheck --severity=style "$@"' shellint
   language: mise
   additional_dependencies: ["aqua:mvdan/sh@3.15.0", "aqua:koalaman/shellcheck@0.12.0"]
   types: [shell]
