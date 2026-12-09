@@ -4,12 +4,11 @@ default_install_hook_types = ["pre-commit", "pre-push"]
 
 [[repos]]
 repo = "https://github.com/s11d-hq/huks"
-rev = "v1.6.0"
+rev = "v2.0.0"
 hooks = [
   { id = "rumdl" },
   { id = "tombi-format" },
-  { id = "shellcheck" },
-  { id = "shfmt" },
+  { id = "shell" },
   { id = "yamllint" },
   { id = "ensure-rebased" },
 ]
