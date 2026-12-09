@@ -14,6 +14,8 @@ rev = "v1.9.0"
 hooks = [{ id = "ensure-rebased", args = ["--branch=main"] }]
 ```
 
+huks needs prek 0.6.0 or later: an older prek cannot read `language: mise` and rejects the whole manifest, even for the Git hooks.
+
 The Git hooks (`ensure-rebased`, `branch-convention`) take their settings as `args`, with no default. Without `pre-push` in `default_install_hook_types`, `prek install` sets up only the pre-commit shim and push hooks never fire.
 
 ## Hooks
