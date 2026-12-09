@@ -7,21 +7,13 @@
   pass_filenames: false
   stages: [pre-push]
 - id: branch-convention
-  name: Branch follows <type>/<kebab-case>
-  description: Refuses a commit on a branch whose name does not read <type>/<description-in-kebab-case>
+  name: Branch and PR title follow the branch type
+  description: The branch reads <type>/<kebab-case>, and at push its pull request title starts with the type's emoji
   entry: hooks/branch-convention.sh
   language: script
   always_run: true
   pass_filenames: false
-  stages: [pre-commit]
-- id: pr-emoji
-  name: PR title carries the branch type's emoji
-  description: Prefixes the open pull request's title with the emoji of its branch type
-  entry: hooks/pr-emoji.sh
-  language: script
-  always_run: true
-  pass_filenames: false
-  stages: [pre-push]
+  stages: [pre-commit, pre-push]
 - id: rumdl
   name: rumdl
   description: Fixes Markdown where it can, fails on what remains; rules come from the repository's rumdl config

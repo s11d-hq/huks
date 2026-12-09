@@ -10,43 +10,31 @@ default_install_hook_types = ["pre-commit", "pre-push"]
 
 [[repos]]
 repo = "https://github.com/s11d-hq/huks"
-rev = "v1.8.0"
-hooks = [{ id = "ensure-rebased" }]
+rev = "v1.9.0"
+hooks = [{ id = "ensure-rebased", args = ["--branch=main"] }]
 ```
 
-Without `pre-push` in `default_install_hook_types`, `prek install` sets up only the pre-commit shim and push hooks never fire.
+The Git hooks (`ensure-rebased`, `branch-convention`) take their settings as `args`, with no default. Without `pre-push` in `default_install_hook_types`, `prek install` sets up only the pre-commit shim and push hooks never fire.
 
 ## Hooks
 
 ### `ensure-rebased`
 
-Pre-push. Refuses to push a branch that does not sit on top of the latest `origin/main`. Pushes to the base branch itself and tags go through.
-
-The base branch defaults to `main`; set another one with `--branch`:
+Pre-push. Refuses to push a branch that does not sit on top of the latest `origin/<base branch>`. Pushes to the base branch itself and tags go through. `--branch` names the base branch:
 
 ```toml
-hooks = [{ id = "ensure-rebased", args = ["--branch=master"] }]
+hooks = [{ id = "ensure-rebased", args = ["--branch=main"] }]
 ```
 
 ### `branch-convention`
 
-Pre-commit. Refuses a commit on a branch that does not read `<type>/<description-in-kebab-case>`. The base branch (`--branch`, default `main`) and a detached HEAD go through.
-
-The types default to the Conventional Commits set; list your own with `--types`:
+The branch reads `<type>/<description-in-kebab-case>`, and its pull request title carries the type's emoji. `--branch` names the base branch, which goes through, like a detached HEAD; `--types` maps each type to its emoji:
 
 ```toml
-hooks = [{ id = "branch-convention", args = ["--types=feat,fix,chore,docs"] }]
+hooks = [{ id = "branch-convention", args = ["--branch=main", "--types=feat:🎁,fix:🐛,deps:📦"] }]
 ```
 
-### `pr-emoji`
-
-Pre-push. Finds the pull request open for the branch and prefixes its title with the emoji of the branch type, so `feat/billing` titled `billing: invoice PDF` becomes `🎁 billing: invoice PDF`. A title in Conventional Commits form (`fix(api): …`, `feat!: …`) is refused, the branch already says the type; a bare `deps: …` reads as a scope and stays. Without a pull request, or without the `gh` CLI signed in, it does nothing.
-
-`--types` maps each branch type to its emoji:
-
-```toml
-hooks = [{ id = "pr-emoji", args = ["--types=feat:🎁,fix:🐛,deps:📦"] }]
-```
+At commit, it checks the branch name. At push, it also finds the pull request open for the branch and prefixes its title with the emoji, so `feat/billing` titled `billing: invoice PDF` becomes `🎁 billing: invoice PDF`. A title in Conventional Commits form (`fix(api): …`, `feat!: …`) is refused, the branch already says the type; a bare `deps: …` reads as a scope and stays. Without a pull request, or without the `gh` CLI signed in, the title is left alone.
 
 In a GitHub Actions `pull_request` job, it reads the pull request from the environment instead of `gh pr view` (see [In CI](#in-ci)). A branch outside `--types` fails it, Renovate's `renovate/` ones included: give Renovate a `branchPrefix` such as `deps/`.
 
@@ -72,18 +60,18 @@ A commit made with `--no-verify`, or from a machine without the hooks installed,
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: s11d-hq/huks@v1.8.0
+- uses: s11d-hq/huks@v1.9.0
   with:
     hooks: rumdl tombi-format shellint yamllint
 ```
 
-`stage` runs another stage, such as the pull request title check, which needs the event in the environment and the right to edit the title:
+`stage` runs another stage, such as the branch convention at push, which needs the event in the environment and the right to edit the title:
 
 ```yaml
 permissions:
   pull-requests: write
 steps:
-  - uses: s11d-hq/huks@v1.8.0
+  - uses: s11d-hq/huks@v1.9.0
     if: github.event_name == 'pull_request'
     env:
       GH_TOKEN: ${{ github.token }}
@@ -91,7 +79,7 @@ steps:
       PR_TITLE: ${{ github.event.pull_request.title }}
     with:
       stage: pre-push
-      hooks: pr-emoji
+      hooks: branch-convention
 ```
 
 The action installs prek, which fetches each hook's tools as it does locally, and caches them between runs. Leave `hooks` empty to run every hook of the stage, provided they all run on a bare runner: a `system` hook needs its tool installed first. prek stays on the `PATH` for the steps that follow.

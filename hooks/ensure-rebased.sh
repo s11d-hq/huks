@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-base=main
+base=""
 for arg in "$@"; do
 	case $arg in
 	--branch=*) base=${arg#--branch=} ;;
@@ -11,6 +11,10 @@ for arg in "$@"; do
 		;;
 	esac
 done
+if [[ -z $base ]]; then
+	echo "Missing --branch=<base branch>" >&2
+	exit 2
+fi
 
 # Outside pre-push (a manual `prek run`), prek sets no push refs: check the current branch.
 pushed=${PRE_COMMIT_TO_REF:-HEAD}
