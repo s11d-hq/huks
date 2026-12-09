@@ -10,7 +10,7 @@ default_install_hook_types = ["pre-commit", "pre-push"]
 
 [[repos]]
 repo = "https://github.com/s11d-hq/huks"
-rev = "v1.7.0"
+rev = "v2.0.0"
 hooks = [{ id = "ensure-rebased" }]
 ```
 
@@ -58,13 +58,9 @@ Pre-commit, on Markdown. Runs [rumdl](https://github.com/rvben/rumdl) `check --f
 
 Pre-commit, on TOML. Formats with [tombi](https://tombi-toml.github.io/tombi/), configured by the repository's `tombi.toml`.
 
-### `shellcheck`
+### `shell`
 
-Pre-commit, on shell scripts, found by extension or shebang. Runs [ShellCheck](https://www.shellcheck.net); rules come from the repository's `.shellcheckrc`, and `args` adds flags such as `--severity=style`.
-
-### `shfmt`
-
-Pre-commit, on shell scripts. Formats with [shfmt](https://github.com/mvdan/sh) `--write`, styled by the repository's `.editorconfig`. Add `stage_fixed = true` to commit the formatting along.
+Pre-commit, on shell scripts, found by extension or shebang. Formats them with [shfmt](https://github.com/mvdan/sh) `--write`, styled by the repository's `.editorconfig`, then lints them with [ShellCheck](https://www.shellcheck.net), configured by its `.shellcheckrc`. `args` goes to ShellCheck, such as `--severity=style`. Add `stage_fixed = true` to commit the formatting along.
 
 ### `yamllint`
 
@@ -76,9 +72,9 @@ A commit made with `--no-verify`, or from a machine without the hooks installed,
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: s11d-hq/huks@v1.7.0
+- uses: s11d-hq/huks@v2.0.0
   with:
-    hooks: rumdl tombi-format shellcheck shfmt yamllint
+    hooks: rumdl tombi-format shell yamllint
 ```
 
 `stage` runs another stage, such as the pull request title check, which needs the event in the environment and the right to edit the title:
@@ -87,7 +83,7 @@ A commit made with `--no-verify`, or from a machine without the hooks installed,
 permissions:
   pull-requests: write
 steps:
-  - uses: s11d-hq/huks@v1.7.0
+  - uses: s11d-hq/huks@v2.0.0
     if: github.event_name == 'pull_request'
     env:
       GH_TOKEN: ${{ github.token }}
@@ -111,5 +107,5 @@ The versions are pinned here, in `.pre-commit-hooks.yaml` and `pyproject.toml`, 
 huks runs its own hooks from its last release (`prek.toml`). CI checks the working tree's manifest on huks itself with `prek try-repo .`, which also runs a change to a hook before it is committed:
 
 ```sh
-prek try-repo . rumdl tombi-format shellcheck shfmt yamllint --all-files
+prek try-repo . rumdl tombi-format shell yamllint --all-files
 ```

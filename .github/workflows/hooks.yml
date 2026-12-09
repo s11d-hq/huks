@@ -22,4 +22,4 @@ jobs:
           # renovate: datasource=github-releases depName=j178/prek
           prek-version: "0.6.0"
       # The working tree's manifest, so a change to a hook runs on huks itself.
-      - run: prek try-repo . rumdl tombi-format shellcheck shfmt yamllint --all-files --show-diff-on-failure
+      - run: prek try-repo . rumdl tombi-format shell yamllint --all-files --show-diff-on-failure

@@ -37,19 +37,15 @@
   language: mise
   additional_dependencies: ["aqua:tombi-toml/tombi@1.11.4"]
   types: [toml]
-- id: shellcheck
-  name: ShellCheck
-  description: Lints shell scripts, extensionless ones included; rules come from the repository's .shellcheckrc
-  entry: shellcheck
+- id: shell
+  name: Shell
+  description: Formats shell scripts with shfmt, then lints them with ShellCheck; extensionless ones included
+  # Flags ahead of the file names go to ShellCheck; shfmt takes its style from .editorconfig.
+  entry: >-
+    bash -c 'f=(); while [[ $1 == -* ]]; do f+=("$1"); shift; done;
+    shfmt --write "$@" && shellcheck ${f[@]+"${f[@]}"} "$@"' shell
   language: mise
-  additional_dependencies: ["aqua:koalaman/shellcheck@0.12.0"]
-  types: [shell]
-- id: shfmt
-  name: shfmt
-  description: Formats shell scripts, extensionless ones included; style comes from the repository's .editorconfig
-  entry: shfmt --write
-  language: mise
-  additional_dependencies: ["aqua:mvdan/sh@3.15.0"]
+  additional_dependencies: ["aqua:mvdan/sh@3.15.0", "aqua:koalaman/shellcheck@0.12.0"]
   types: [shell]
 - id: yamllint
   name: yamllint
