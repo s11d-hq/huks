@@ -19,7 +19,7 @@
   description: Fixes Markdown where it can, fails on what remains; rules come from the repository's rumdl config
   entry: rumdl check --fix
   language: mise
-  additional_dependencies: ["aqua:rvben/rumdl@0.3.11"]
+  additional_dependencies: ["aqua:rvben/rumdl@0.4.2"]
   types: [markdown]
   require_serial: true
 - id: tombi-format
