@@ -27,7 +27,7 @@
   description: Formats TOML
   entry: tombi format
   language: mise
-  additional_dependencies: ["aqua:tombi-toml/tombi@1.11.4"]
+  additional_dependencies: ["aqua:tombi-toml/tombi@1.12.0"]
   types: [toml]
 - id: shellint
   name: shellint
