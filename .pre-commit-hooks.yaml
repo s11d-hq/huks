@@ -42,3 +42,12 @@
   entry: yamllint --strict
   language: python
   types: [yaml]
+- id: arbitre
+  name: arbitre
+  description: Lints GitHub Actions workflows and actions; rules come from the repository's arbitre config
+  entry: arbitre
+  language: mise
+  additional_dependencies: ["github:jdx/arbitre@3.1.0", "aqua:koalaman/shellcheck@0.12.0"]
+  # A workflow is checked against the local actions it calls, so any change checks them all.
+  files: ^\.github/(workflows/[^/]+\.ya?ml|workflows/actions\.lock|(arbitre|dependabot)\.ya?ml)$|(^|/)action\.ya?ml$
+  pass_filenames: false

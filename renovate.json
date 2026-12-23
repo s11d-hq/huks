@@ -6,10 +6,10 @@
   "enabledManagers": ["pep621", "github-actions", "custom.regex"],
   "customManagers": [
     {
-      "description": "Tools the mise hooks install, as aqua:<owner>/<repo>@<version>",
+      "description": "Tools the mise hooks install, as <aqua or github>:<owner>/<repo>@<version>",
       "customType": "regex",
       "managerFilePatterns": ["/^\\.pre-commit-hooks\\.yaml$/"],
-      "matchStrings": ["\"aqua:(?<depName>[^@\"]+)@(?<currentValue>[^\"]+)\""],
+      "matchStrings": ["\"(?:aqua|github):(?<depName>[^@\"]+)@(?<currentValue>[^\"]+)\""],
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v?(?<version>.+)$"
     },
