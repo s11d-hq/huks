@@ -56,6 +56,10 @@ Pre-commit, on shell scripts, found by extension or shebang. Formats them with [
 
 Pre-commit, on YAML. Runs [yamllint](https://yamllint.readthedocs.io) with `--strict`, so a warning fails too. yamllint finds `.yamllint.yaml` at the root by itself; point elsewhere with `args = ["--config-file=.config/yamllint.yaml"]`.
 
+### `arbitre`
+
+Pre-commit, on GitHub Actions files. Runs [arbitre](https://arbitre.jdx.dev) on every workflow, composite action and `dependabot.yml` of the repository as soon as one changes, with ShellCheck on the scripts of `run:` steps. Rules come from the repository's `.github/arbitre.yaml`. Without one, the default profile also applies security and policy rules, such as actions pinned to a commit; `profile: correctness` keeps to mistakes.
+
 ## In CI
 
 A commit made with `--no-verify`, or from a machine without the hooks installed, still has to pass them. The huks action runs them from a step of any job that checked the repository out. On a pull request it checks the files the pull request changes, on a push those of the last commit, and every file on any other event or when the hook config changes. A hook with no changed file to check is skipped, so the step needs no path filter in front of it:
@@ -88,7 +92,7 @@ The action installs prek, which fetches each hook's tools as it does locally, an
 
 ## Versions
 
-A repository that uses these hooks installs none of their tools. prek fetches rumdl, tombi, ShellCheck and shfmt through [mise](https://mise.jdx.dev), downloading mise itself when the machine lacks it, and installs yamllint from `pyproject.toml` into a virtualenv of its own.
+A repository that uses these hooks installs none of their tools. prek fetches rumdl, tombi, ShellCheck, shfmt and arbitre through [mise](https://mise.jdx.dev), downloading mise itself when the machine lacks it, and installs yamllint from `pyproject.toml` into a virtualenv of its own.
 
 The versions are pinned here, in `.pre-commit-hooks.yaml` and `pyproject.toml`, and win over any the repository pins for the same tool. Renovate keeps them current, along with the prek version the action installs.
 
@@ -97,5 +101,5 @@ The versions are pinned here, in `.pre-commit-hooks.yaml` and `pyproject.toml`, 
 huks runs its own hooks from its last release (`prek.toml`). CI checks the working tree's manifest on huks itself with `prek try-repo .`, which also runs a change to a hook before it is committed:
 
 ```sh
-prek try-repo . rumdl tombi-format shellint yamllint --all-files
+prek try-repo . rumdl tombi-format shellint yamllint arbitre --all-files
 ```
